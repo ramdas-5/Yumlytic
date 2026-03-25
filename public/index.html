@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yumlytic - Premium Recipe Discovery</title>
+    <!-- Google Fonts -->
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="stylesheet" href="/css/style.css">
+    
+    <style>
+        /* (keep all existing style definitions) */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, .brand {
+            font-family: 'Clash Display', sans-serif;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        @keyframes meshFlow {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 20px; left: 50%;
+            transform: translateX(-50%);
+            width: 90%; max-width: 1200px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 2rem;
+            z-index: 100;
+            border-radius: 100px;
+            background: rgba(10, 15, 31, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .brand { font-size: 1.5rem; font-weight: 700; letter-spacing: 1px; color: var(--white); }
+        .nav-links { display: flex; gap: 1rem; }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 8rem 5% 4rem;
+            max-width: 1400px; margin: 0 auto;
+            position: relative;
+        }
+        .hero-content {
+            flex: 1; max-width: 650px; z-index: 2;
+        }
+        .hero-title {
+            font-size: clamp(3rem, 6vw, 5.5rem);
+            line-height: 1.1; margin-bottom: 1.5rem;
+            animation: fadeUp 1s ease forwards; opacity: 0;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, var(--cyan), var(--violet));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-desc {
+            font-size: 1.25rem; color: var(--text-sub); margin-bottom: 2.5rem; font-weight: 300;
+            animation: fadeUp 1s ease 0.2s forwards; opacity: 0;
+        }
+        .hero-actions {
+            display: flex; gap: 1rem;
+            animation: fadeUp 1s ease 0.4s forwards; opacity: 0;
+        }
+
+        .hero-visual {
+            flex: 1; display: flex; justify-content: center; align-items: center;
+            position: relative; height: 500px;
+            animation: floatOrb 6s ease-in-out infinite;
+        }
+        .glass-orb {
+            width: 350px; height: 350px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(45,212,191,0.2), rgba(168,85,247,0.2));
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: inset 0 0 40px rgba(255,255,255,0.2), 0 20px 50px rgba(0,0,0,0.5);
+            display: flex; justify-content: center; align-items: center;
+            position: relative;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .glass-orb:hover {
+            transform: scale(1.02);
+            box-shadow: inset 0 0 60px rgba(255,255,255,0.3), 0 25px 60px rgba(0,0,0,0.6);
+        }
+        .orb-inner {
+            width: 70%; height: 70%; border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), transparent 50%);
+        }
+
+        /* Features Section */
+        .features { padding: 6rem 5%; max-width: 1400px; margin: 0 auto; }
+        .section-title { font-size: 3rem; margin-bottom: 4rem; text-align: center; }
+        .masonry-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem; align-items: start;
+        }
+        .feature-card {
+            position: relative; overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), backdrop-filter 0.4s;
+            opacity: 0; transform: translateY(40px);
+        }
+        .feature-card.revealed { opacity: 1; transform: translateY(0); }
+        .feature-card:hover {
+            transform: translateY(-8px);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-color: rgba(255,255,255,0.3);
+            box-shadow: 0 15px 40px rgba(45, 212, 191, 0.15);
+        }
+        .feature-icon {
+            font-size: 2.5rem; margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--cyan), var(--violet));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .feature-card h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+        .feature-card p { color: var(--text-sub); font-size: 0.95rem; }
+        
+        .neon-line {
+            position: absolute; bottom: 0; left: 0; height: 3px; width: 0;
+            background: linear-gradient(90deg, transparent, var(--cyan), var(--violet), transparent);
+            transition: width 0.6s ease;
+        }
+        .feature-card:hover .neon-line { width: 100%; box-shadow: 0 0 10px var(--violet); }
+
+        /* Testimonials Scroll */
+        .testimonials { padding: 6rem 0 8rem 5%; overflow: hidden; }
+        .carousel-wrapper {
+            display: flex; gap: 2rem; padding: 2rem 0;
+            overflow-x: auto; scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+        }
+        .carousel-wrapper::-webkit-scrollbar { display: none; }
+        
+        .testimonial-card {
+            min-width: 350px; max-width: 400px;
+            scroll-snap-align: center; flex: 0 0 auto;
+            padding: 2.5rem;
+            transition: transform 0.3s ease, border-color 0.3s;
+        }
+        .testimonial-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(45,212,191,0.5);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .author { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+        .avatar {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: #ccc; border: 2px solid var(--violet);
+            box-shadow: 0 0 15px var(--violet-glow);
+            object-fit: cover;
+        }
+        .author-info h4 { font-size: 1.1rem; }
+        .author-info span { font-size: 0.85rem; color: var(--cyan); }
+        .testimonial-text { font-style: italic; font-weight: 300; color: var(--text-main); }
+
+        /* Auth Modals */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 15, 31, 0.6); backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 2000; opacity: 0; pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        .modal.active { opacity: 1; pointer-events: all; }
+        .modal-body {
+            width: 100%; max-width: 420px;
+            transform: scale(0.95) translateY(20px); transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+        }
+        .modal.active .modal-body { transform: scale(1) translateY(0); }
+        .close-modal { position: absolute; top: 1.5rem; right: 1.5rem; font-size: 1.5rem; color: var(--text-sub); border: none; background: none; cursor: pointer; transition: transform 0.2s; }
+        .close-modal:hover { color: var(--white); transform: rotate(90deg); }
+        
+        .auth-tabs { display: flex; margin-bottom: 2rem; border-bottom: 1px solid var(--glass-border); }
+        .tab-btn { flex: 1; background: none; border: none; padding: 1rem; color: var(--text-sub); font-family: inherit; font-weight: 600; font-size: 1rem; border-bottom: 2px solid transparent; transition: all 0.3s; cursor: pointer; }
+        .tab-btn.active { color: var(--cyan); border-bottom-color: var(--cyan); text-shadow: 0 0 10px var(--cyan-glow); }
+        
+        .form-group { margin-bottom: 1.5rem; text-align: left; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-sub); }
+        .form-control {
+            width: 100%; padding: 0.8rem 1rem;
+            background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; color: var(--white); font-family: inherit; outline: none; transition: all 0.3s;
+        }
+        .form-control:focus { border-color: var(--cyan); box-shadow: 0 0 15px var(--cyan-glow); background: rgba(0,0,0,0.4); }
+        .auth-form { display: none; animation: fadeIn 0.4s ease; text-align: center; }
+        .auth-form.active { display: block; }
+        .error-msg { color: #f43f5e; font-size: 0.85rem; margin-top: 1rem; min-height: 1.2rem; }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; transform: translateY(30px); }
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes floatOrb {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .hero { flex-direction: column; text-align: center; padding-top: 8rem; }
+            .hero-actions { justify-content: center; }
+            .hero-visual { height: 350px; margin-top: 3rem; }
+            .glass-orb { width: 250px; height: 250px; }
+            .glass-panel { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+            .cursor-dot, .cursor-ring { display: none; }
+            * { cursor: auto !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Backgrounds -->
+    <div class="bg-mesh"></div>
+    <div class="bg-particles" id="parallax-bg"></div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-ring" id="cursor-ring"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="brand">Yumlytic</div>
+        <div class="nav-links">
+            <button class="btn btn-ghost" id="loginPopupBtn">Log In</button>
+            <button class="btn btn-primary" id="signupPopupBtn">Sign Up</button>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Discover Recipes With Pure <span class="gradient-text">Elegance</span>.</h1>
+            <p class="hero-desc">Experience the most immersive culinary discovery platform. Search by ingredients, find inspiration, and cook like a master.</p>
+            <div class="hero-actions">
+                <button class="btn btn-primary" id="heroSignupBtn">Get Started Now</button>
+                <button class="btn btn-ghost">Explore Features</button>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="glass-orb">
+                <div class="orb-inner"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Features -->
+    <section class="features">
+        <h2 class="section-title">Crafted for Excellence</h2>
+        <div class="masonry-grid" id="feature-grid">
+            <div class="feature-card glass-panel reveal-item">
+                <div class="feature-icon">🔍</div>
+                <h3>Intelligent Search</h3>
+                <p>Instantly find meals by name or filter through ingredients. Powered by TheMealDB for endless culinary inspiration.</p>
+                <div class="neon-line"></div>
+            </div>
+            <div class="feature-card glass-panel reveal-item" style="margin-top: 2rem;">
+                <div class="feature-icon">❤️</div>
+                <h3>Curate Favorites</h3>
+                <p>Save recipes directly to your personal collection with a single click. Access them instantly anytime you cook.</p>
+                <div class="neon-line"></div>
+            </div>
+            <div class="feature-card glass-panel reveal-item">
+                <div class="feature-icon">📱</div>
+                <h3>Responsive Design</h3>
+                <p>Whether you're in the kitchen with your tablet or commuting with your phone, the layout adapts flawlessly.</p>
+                <div class="neon-line"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials">
+        <h2 class="section-title" style="text-align: left;">Loved by Chefs</h2>
+        <div class="carousel-wrapper">
+            <div class="testimonial-card glass-panel reveal-item">
+                <div class="author">
+                    <img src="https://i.pravatar.cc/150?img=1" class="avatar" alt="User">
+                    <div class="author-info">
+                        <h4>Sarah Jenkins</h4>
+                        <span>Home Cook</span>
+                    </div>
+                </div>
+                <p class="testimonial-text">"The interface is so incredibly smooth. Finding recipes here feels like browsing a modern digital art gallery. Absolutely stunning."</p>
+            </div>
+            <div class="testimonial-card glass-panel reveal-item">
+                <div class="author">
+                    <img src="https://i.pravatar.cc/150?img=3" class="avatar" alt="User">
+                    <div class="author-info">
+                        <h4>Michael Chen</h4>
+                        <span>Culinary Enthusiast</span>
+                    </div>
+                </div>
+                <p class="testimonial-text">"I completely abandoned my old recipe apps. The ability to save recipes smoothly into this gorgeous dashboard is unmatched."</p>
+            </div>
+            <div class="testimonial-card glass-panel reveal-item">
+                <div class="author">
+                    <img src="https://i.pravatar.cc/150?img=5" class="avatar" alt="User">
+                    <div class="author-info">
+                        <h4>Emma Rivera</h4>
+                        <span>Food Blogger</span>
+                    </div>
+                </div>
+                <p class="testimonial-text">"Visually breathtaking. The glassmorphism look makes the vibrant food imagery pop out brilliantly. A functional masterpiece."</p>
+            </div>
+            <div class="testimonial-card glass-panel reveal-item" style="opacity:0; width: 50px;"></div>
+        </div>
+    </section>
+
+    <!-- Auth Modal Overlay -->
+    <div class="modal" id="authModal">
+        <div class="modal-body glass-panel">
+            <button class="close-modal" id="closeModal">&times;</button>
+            <div class="auth-tabs">
+                <button class="tab-btn active" data-tab="loginTab">Log In</button>
+                <button class="tab-btn" data-tab="signupTab">Sign Up</button>
+            </div>
+
+            <!-- Login -->
+            <form id="loginTab" class="auth-form active">
+                <div class="form-group">
+                    <label>Username or Email</label>
+                    <input type="text" class="form-control" id="login-username" required>
+                </div>
+                <div class="form-group" style="position: relative;">
+                    <label>Password</label>
+                    <input type="password" class="form-control" id="login-password" required style="padding-right: 40px;">
+                    <span class="toggle-password" style="position: absolute; right: 15px; top: 38px; cursor: pointer;">👁️</span>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;"><span class="btn-text">Access Account</span></button>
+                <p class="error-msg" id="login-error"></p>
+            </form>
+
+            <!-- Signup -->
+            <form id="signupTab" class="auth-form">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" class="form-control" id="signup-username" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" class="form-control" id="signup-email" required>
+                </div>
+                <div class="form-group" style="position: relative;">
+                    <label>Password</label>
+                    <input type="password" class="form-control" id="signup-password" minlength="6" required style="padding-right: 40px;">
+                    <span class="toggle-password" style="position: absolute; right: 15px; top: 38px; cursor: pointer;">👁️</span>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;"><span class="btn-text">Create Account</span></button>
+                <p class="error-msg" id="signup-error"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 Ramdas Hembram</p>
+        <div class="social-links">
+            <a href="https://github.com/ramdas-5" target="_blank" rel="noopener noreferrer">
+                <span>🐙 GitHub</span>
+            </a>
+            <a href="https://www.linkedin.com/in/dev-ramdas-/" target="_blank" rel="noopener noreferrer">
+                <span>🔗 LinkedIn</span>
+            </a>
+        </div>
+    </footer>
+
+    <!-- Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // Custom Cursor Logic
+            const cursorDot = document.getElementById('cursor-dot');
+            const cursorRing = document.getElementById('cursor-ring');
+            
+            if (window.innerWidth > 768) {
+                let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+                let ringX = mouseX, ringY = mouseY;
+
+                document.addEventListener('mousemove', (e) => {
+                    mouseX = e.clientX; mouseY = e.clientY;
+                    cursorDot.style.left = mouseX + 'px';
+                    cursorDot.style.top = mouseY + 'px';
+                });
+
+                const renderCursor = () => {
+                    ringX += (mouseX - ringX) * 0.2;
+                    ringY += (mouseY - ringY) * 0.2;
+                    cursorRing.style.transform = `translate(calc(-50% + ${ringX}px), calc(-50% + ${ringY}px))`;
+                    requestAnimationFrame(renderCursor);
+                };
+                renderCursor();
+
+                const interactables = document.querySelectorAll('button, a, input, .feature-card, .toggle-password');
+                interactables.forEach(el => {
+                    el.addEventListener('mouseenter', () => {
+                        cursorDot.style.transform = 'translate(-50%, -50%) scale(2)';
+                        cursorRing.style.transform = `translate(calc(-50% + ${ringX}px), calc(-50% + ${ringY}px)) scale(1.5)`;
+                        cursorRing.style.borderColor = 'var(--violet)';
+                    });
+                    el.addEventListener('mouseleave', () => {
+                        cursorDot.style.transform = 'translate(-50%, -50%) scale(1)';
+                        cursorRing.style.transform = `translate(calc(-50% + ${ringX}px), calc(-50% + ${ringY}px)) scale(1)`;
+                        cursorRing.style.borderColor = 'rgba(255,255,255,0.4)';
+                    });
+                });
+            }
+
+            // Parallax Background
+            const bgParticles = document.getElementById('parallax-bg');
+            window.addEventListener('scroll', () => {
+                const scrolled = window.scrollY;
+                bgParticles.style.transform = `translateY(${scrolled * 0.3}px)`;
+            });
+
+            // Staggered Reveal using Intersection Observer
+            const revealItems = document.querySelectorAll('.reveal-item');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => {
+                            entry.target.classList.add('revealed');
+                        }, index * 100);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            revealItems.forEach(item => observer.observe(item));
+
+            // View password toggle
+            document.querySelectorAll('.toggle-password').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const input = e.target.previousElementSibling;
+                    if(input.type === 'password') {
+                        input.type = 'text'; e.target.textContent = '🙈';
+                    } else {
+                        input.type = 'password'; e.target.textContent = '👁️';
+                    }
+                });
+            });
+
+            // Check Auth Initial Load
+            fetch('/auth/status').then(res => res.json()).then(data => {
+                if (data.authenticated) window.location.href = '/app.html';
+            }).catch(() => {});
+
+            // Modal Logic
+            const modal = document.getElementById('authModal');
+            const closeModalBtn = document.getElementById('closeModal');
+            const triggers = [document.getElementById('loginPopupBtn'), document.getElementById('signupPopupBtn'), document.getElementById('heroSignupBtn')];
+            const tabs = document.querySelectorAll('.tab-btn');
+            const forms = document.querySelectorAll('.auth-form');
+
+            const openModal = (tabId) => {
+                modal.classList.add('active');
+                switchTab(tabId);
+            };
+
+            const switchTab = (tabId) => {
+                tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
+                forms.forEach(f => f.classList.toggle('active', f.id === tabId));
+                document.getElementById('login-error').textContent = '';
+                document.getElementById('signup-error').textContent = '';
+            };
+
+            triggers.forEach((btn, idx) => {
+                if(btn) btn.addEventListener('click', () => openModal(idx === 0 ? 'loginTab' : 'signupTab'));
+            });
+
+            closeModalBtn.addEventListener('click', () => modal.classList.remove('active'));
+            modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
+            tabs.forEach(tab => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));
+
+            // Auth Fetch Logic
+            const handleAuth = async (isLogin, formElement, errorElement) => {
+                const submitBtn = formElement.querySelector('button[type="submit"]');
+                const btnText = submitBtn.querySelector('.btn-text');
+                const prevText = btnText.textContent;
+                
+                btnText.textContent = 'Processing...';
+                submitBtn.disabled = true;
+                errorElement.textContent = '';
+
+                const body = {
+                    username: document.getElementById(`${isLogin ? 'login' : 'signup'}-username`).value,
+                    password: document.getElementById(`${isLogin ? 'login' : 'signup'}-password`).value
+                };
+                if (!isLogin) body.email = document.getElementById('signup-email').value;
+
+                try {
+                    const res = await fetch(`/auth/${isLogin ? 'login' : 'signup'}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body)
+                    });
+                    const data = await res.json();
+                    
+                    if (!res.ok) {
+                        errorElement.textContent = data.error || (isLogin ? 'Login failed' : 'Signup failed');
+                        if (data.details) errorElement.textContent += ': ' + data.details;
+                    } else {
+                        btnText.textContent = 'Success!';
+                        submitBtn.style.background = 'var(--cyan)';
+                        setTimeout(() => window.location.href = '/app.html', 500);
+                    }
+                } catch (err) {
+                    errorElement.textContent = 'Network error. Try again.';
+                } finally {
+                    if (btnText.textContent !== 'Success!') {
+                        btnText.textContent = prevText;
+                        submitBtn.disabled = false;
+                    }
+                }
+            };
+
+            document.getElementById('loginTab').addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleAuth(true, e.target, document.getElementById('login-error'));
+            });
+
+            document.getElementById('signupTab').addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleAuth(false, e.target, document.getElementById('signup-error'));
+            });
+        });
+    </script>
+</body>
+</html>
